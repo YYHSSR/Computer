@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>EN→ZH 翻译</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="card">
+    <header class="header">
+      <img class="logo" src="icons/icon48.png" alt="" />
+      <div class="brand">
+        <div class="title">网页翻译</div>
+        <div class="subtitle">English <span class="arrow">→</span> 简体中文</div>
+      </div>
+      <kbd class="kbd" title="快捷键：切换翻译 / 还原">Alt+T</kbd>
+    </header>
+
+    <div class="actions">
+      <button id="btn-replace" class="btn primary">
+        <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 5h9M8.5 3v2M6 5c.6 3 2.6 5.6 5.5 7M11 5c-.7 3.4-3 6.4-6.5 8"/>
+          <path d="M12.5 21l4-10 4 10M14 17.5h5"/>
+        </svg>
+        <span class="btn-label">翻译当前网页</span>
+      </button>
+      <button id="btn-bilingual" class="btn">
+        <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2.5"/>
+          <path d="M12 4v16M6.5 9h3M6.5 12.5h3M14.5 9h3M14.5 12.5h3"/>
+        </svg>
+        <span class="btn-label">双语对照翻译</span>
+      </button>
+    </div>
+
+    <div class="settings">
+      <label class="option">
+        <span class="option-text">
+          <span class="option-name">自动翻译英文网页</span>
+          <span class="option-desc">打开英文页面时自动翻译</span>
+        </span>
+        <input type="checkbox" class="switch" id="chk-auto" checked />
+      </label>
+      <label class="option">
+        <span class="option-text">
+          <span class="option-name">跳过代码块</span>
+          <span class="option-desc">保留 code / pre 中的原文</span>
+        </span>
+        <input type="checkbox" class="switch" id="chk-skip-code" checked />
+      </label>
+    </div>
+
+    <div class="status-bar">
+      <span class="dot" aria-hidden="true"></span>
+      <span id="status" class="status">就绪 · 快捷键 Alt+T 或右键选中文本</span>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

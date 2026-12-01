@@ -1,0 +1,179 @@
+/* ===== 双语对照：译文行内标注 ===== */
+/* 颜色继承网页本身的文字色，深色/浅色网站都清晰；只用半透明蓝底和下划线区分 */
+.ez-tr-inline {
+  color: inherit;
+  background: rgba(66, 133, 244, 0.13);
+  border-bottom: 1.5px solid rgba(66, 133, 244, 0.55);
+  border-radius: 4px 4px 0 0;
+  padding: 0 4px;
+  margin-left: 4px;
+  font-size: 0.95em;
+  font-style: normal;
+  font-weight: inherit;
+  text-decoration: none;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* ===== 划词翻译浮窗 ===== */
+#ez-tr-tooltip {
+  --ez-brand: #1a73e8;
+  --ez-text: #1f2328;
+  --ez-text-2: #5f6873;
+  --ez-bg: #ffffff;
+  --ez-surface: #f5f7fa;
+  --ez-border: #e3e7ec;
+  --ez-err: #d1242f;
+
+  position: fixed;
+  z-index: 2147483647;
+  max-width: 380px;
+  min-width: 200px;
+  margin: 0;
+  padding: 0;
+  background: var(--ez-bg);
+  color: var(--ez-text);
+  border: 1px solid var(--ez-border);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(16, 24, 40, 0.16), 0 2px 6px rgba(16, 24, 40, 0.08);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
+  text-align: left;
+  letter-spacing: normal;
+  overflow: hidden;
+  animation: ez-tr-pop 0.16s ease-out;
+}
+
+@media (prefers-color-scheme: dark) {
+  #ez-tr-tooltip {
+    --ez-brand: #6ea8fe;
+    --ez-text: #e6e8eb;
+    --ez-text-2: #a5adb7;
+    --ez-bg: #1c1f24;
+    --ez-surface: #262a31;
+    --ez-border: #343a42;
+    --ez-err: #ff7b72;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  }
+}
+
+#ez-tr-tooltip *,
+#ez-tr-tooltip *::before,
+#ez-tr-tooltip *::after {
+  box-sizing: border-box;
+}
+
+@keyframes ez-tr-pop {
+  from { opacity: 0; transform: translateY(4px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+
+#ez-tr-tooltip .ez-tr-tip-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 8px 8px 12px;
+  background: var(--ez-bg);
+  border-bottom: 1px solid var(--ez-border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ez-text-2);
+}
+
+/* 标题前的品牌色小圆点 */
+#ez-tr-tooltip .ez-tr-tip-header > span::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--ez-brand);
+  vertical-align: middle;
+  position: relative;
+  top: -1px;
+}
+
+#ez-tr-tooltip .ez-tr-tip-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ez-text-2);
+  font: inherit;
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+#ez-tr-tooltip .ez-tr-tip-close:hover {
+  background: var(--ez-surface);
+  color: var(--ez-text);
+}
+
+#ez-tr-tooltip .ez-tr-tip-body {
+  padding: 12px 14px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 280px;
+  overflow-y: auto;
+  color: var(--ez-text);
+}
+
+#ez-tr-tooltip .ez-tr-tip-body::-webkit-scrollbar {
+  width: 8px;
+}
+
+#ez-tr-tooltip .ez-tr-tip-body::-webkit-scrollbar-thumb {
+  background: var(--ez-border);
+  border-radius: 8px;
+  border: 2px solid var(--ez-bg);
+}
+
+#ez-tr-tooltip .ez-tr-tip-err {
+  color: var(--ez-err);
+}
+
+#ez-tr-tooltip .ez-tr-tip-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 8px 10px;
+  border-top: 1px solid var(--ez-border);
+  background: var(--ez-surface);
+}
+
+#ez-tr-tooltip .ez-tr-tip-copy {
+  margin: 0;
+  padding: 4px 12px;
+  border: 1px solid var(--ez-border);
+  border-radius: 7px;
+  background: var(--ez-bg);
+  color: var(--ez-text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: border-color 0.12s ease, color 0.12s ease;
+}
+
+#ez-tr-tooltip .ez-tr-tip-copy:hover {
+  border-color: var(--ez-brand);
+  color: var(--ez-brand);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ez-tr-tooltip {
+    animation: none;
+  }
+}
