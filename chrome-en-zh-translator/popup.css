@@ -109,6 +109,16 @@ body {
   cursor: default;
 }
 
+.shortcut-settings {
+  cursor: pointer;
+}
+
+.shortcut-settings:hover,
+.shortcut-settings:focus-visible {
+  color: var(--brand);
+  border-color: var(--brand);
+}
+
 /* ---------- 操作按钮 ---------- */
 .actions {
   display: flex;

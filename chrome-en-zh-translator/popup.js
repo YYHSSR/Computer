@@ -7,6 +7,8 @@ const chkAuto = document.getElementById('chk-auto');
 const chkExcludeSite = document.getElementById('chk-exclude-site');
 const chkSkipCode = document.getElementById('chk-skip-code');
 const statusEl = document.getElementById('status');
+const shortcutKey = document.getElementById('shortcut-key');
+const shortcutSettings = document.getElementById('shortcut-settings');
 
 let currentTabId = null;
 let siteSetting = '';
@@ -66,7 +68,7 @@ function renderState() {
   } else if (chkExcludeSite.checked) {
     setStatus('此网站已关闭自动翻译，可手动翻译');
   } else {
-    setStatus(chkAuto.checked ? '自动翻译已开启 · 快捷键 Alt+T' : '手动模式 · 快捷键 Alt+T');
+    setStatus(chkAuto.checked ? '自动翻译已开启' : '手动模式');
   }
 }
 
@@ -80,6 +82,14 @@ async function sendToTab(payload) {
       resolve(resp);
     });
   });
+}
+
+async function initShortcut() {
+  const commands = await chrome.commands.getAll();
+  const shortcut = commands.find(command => command.name === 'toggle-translate')?.shortcut;
+  shortcutKey.textContent = shortcut || '';
+  shortcutKey.hidden = !shortcut;
+  shortcutSettings.hidden = Boolean(shortcut);
 }
 
 async function init() {
@@ -176,5 +186,11 @@ btnBilingual.addEventListener('click', () => {
   runAction(canRestore('bilingual') ? 'RESTORE_PAGE' : 'TRANSLATE_PAGE', 'bilingual');
 });
 btnRetry.addEventListener('click', () => runAction('RETRY_TRANSLATION'));
+shortcutSettings.addEventListener('click', () => {
+  chrome.tabs.create({ url: 'chrome://extensions/shortcuts' }).catch(() => {
+    setStatus('无法打开快捷键设置。可在 Chrome 地址栏打开 chrome://extensions/shortcuts。', 'error');
+  });
+});
 
+initShortcut().catch(() => { shortcutSettings.hidden = false; });
 init().catch(err => setStatus(err.message, 'error'));

@@ -13,7 +13,8 @@
         <div class="title">网页翻译</div>
         <div class="subtitle">English <span class="arrow">→</span> 简体中文</div>
       </div>
-      <kbd class="kbd" title="快捷键：切换翻译 / 还原">Alt+T</kbd>
+      <kbd class="kbd" id="shortcut-key" title="切换翻译 / 还原" hidden></kbd>
+      <button type="button" class="kbd shortcut-settings" id="shortcut-settings" hidden>设置快捷键</button>
     </header>
 
     <div class="actions">
@@ -60,7 +61,7 @@
 
     <div class="status-bar" role="status">
       <span class="dot" aria-hidden="true"></span>
-      <span id="status" class="status">就绪 · 快捷键 Alt+T 或右键选中文本</span>
+      <span id="status" class="status">正在读取网页状态…</span>
     </div>
   </div>
   <script src="popup.js"></script>

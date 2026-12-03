@@ -17,7 +17,7 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "EN→ZH 网页翻译 (Alt+T)",
+    "default_title": "EN→ZH 网页翻译",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",
