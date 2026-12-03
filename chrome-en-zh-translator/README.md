@@ -19,6 +19,6 @@ Chrome's built-in page translation fetches `translate.googleapis.com/translate_a
 - **Translation requests**. The extension sends the text it translates to Google, including page text when automatic translation is enabled.
 - **Two toggle modes**: Click **翻译当前网页** or **双语对照翻译** to translate; once active, that button switches to **恢复原文** so clicking it again restores the original page. Your last chosen mode becomes the default for auto-translation and `Alt + T`.
 - **Retry failed text**. When a translation request fails, click **重试失败内容** to retry while keeping the translations already on the page.
-- **Shortcut**: Press `Alt + T` to toggle translation / restore on the current page.
+- **Shortcut**. On a page showing the original text, press `Alt + T` to translate it. Press again to restore the original text, even if translation is still running or the request failed.
 - **Selection translation**: Highlight English text → right-click → **翻译选中文本为中文**.
 - **Code block protection**: Enabled by default so `<code>` / `<pre>` blocks on GitHub and docs stay untouched.

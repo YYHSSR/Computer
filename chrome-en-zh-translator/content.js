@@ -452,7 +452,7 @@
     }
     const toggle = msg?.type === 'TOGGLE_TRANSLATE';
     const retry = msg?.type === 'RETRY_TRANSLATION' ||
-      (toggle && run?.failed.size && !run.translated.size && !run.processing);
+      (toggle && msg.retryOnFailure && run?.failed.size && !run.translated.size && !run.processing);
     if (msg?.type === 'RESTORE_PAGE' || (toggle && run && !retry)) {
       restorePage(true);
       sendResponse({ ok: true, state: getState() });

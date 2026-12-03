@@ -175,6 +175,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
       type: 'TOGGLE_TRANSLATE',
       mode: defaultMode,
       skipCode,
+      retryOnFailure: true,
     }).catch(() => {});
   }
 });
