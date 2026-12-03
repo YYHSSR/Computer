@@ -157,6 +157,10 @@ body {
   cursor: not-allowed;
 }
 
+.btn[hidden] {
+  display: none;
+}
+
 .btn-icon {
   width: 17px;
   height: 17px;
@@ -332,6 +336,10 @@ body {
 
 .status-bar.error .dot {
   background: var(--err);
+}
+
+.status-bar.partial .dot {
+  background: var(--warn);
 }
 
 .status-bar.error .status,

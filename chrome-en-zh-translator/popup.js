@@ -2,22 +2,23 @@
 
 const btnReplace = document.getElementById('btn-replace');
 const btnBilingual = document.getElementById('btn-bilingual');
+const btnRetry = document.getElementById('btn-retry');
 const chkAuto = document.getElementById('chk-auto');
+const chkExcludeSite = document.getElementById('chk-exclude-site');
 const chkSkipCode = document.getElementById('chk-skip-code');
 const statusEl = document.getElementById('status');
 
 let currentTabId = null;
+let siteSetting = '';
 let defaultMode = 'replace';
-let pageState = { active: false, mode: 'replace', translatedCount: 0, lastError: '' };
+let pageState = null;
+let actionPending = false;
 
 const statusBar = statusEl.closest('.status-bar') || statusEl;
 
-// kind: 'idle' | 'busy' | 'ok' | 'error'（为兼容旧调用，第二个参数传 true 视为 'error'）
 function setStatus(text, kind = 'idle') {
-  if (kind === true) kind = 'error';
-  if (kind === false) kind = 'idle';
   statusEl.textContent = text;
-  statusBar.classList.remove('idle', 'busy', 'ok', 'error');
+  statusBar.classList.remove('idle', 'busy', 'ok', 'partial', 'error');
   statusBar.classList.add(kind);
 }
 
@@ -26,33 +27,44 @@ function setLabel(btn, text) {
   (label || btn).textContent = text;
 }
 
-function setBusy(busy) {
-  btnReplace.disabled = busy;
-  btnBilingual.disabled = busy;
+function canRestore(mode) {
+  return pageState?.active && pageState.mode === mode &&
+    (pageState.translatedCount > 0 || (!pageState.translating && !pageState.failedCount));
 }
 
 function renderButtons() {
-  const isReplaceActive = pageState.active && pageState.mode === 'replace';
-  const isBilingualActive = pageState.active && pageState.mode === 'bilingual';
-
-  setLabel(btnReplace, isReplaceActive ? '恢复原文' : '翻译当前网页');
-  btnReplace.classList.toggle('danger', isReplaceActive);
-  btnReplace.classList.toggle('primary', !isReplaceActive && defaultMode === 'replace');
-
-  setLabel(btnBilingual, isBilingualActive ? '恢复原文' : '双语对照翻译');
-  btnBilingual.classList.toggle('danger', isBilingualActive);
-  btnBilingual.classList.toggle('primary', !isBilingualActive && defaultMode === 'bilingual');
+  const busy = !pageState || actionPending || pageState.translating;
+  for (const [button, mode, label] of [
+    [btnReplace, 'replace', '翻译当前网页'],
+    [btnBilingual, 'bilingual', '双语对照翻译'],
+  ]) {
+    const restore = Boolean(canRestore(mode));
+    setLabel(button, restore ? (pageState.translatedCount ? '恢复原文' : '停止翻译') : label);
+    button.classList.toggle('danger', restore);
+    button.classList.toggle('primary', !restore && defaultMode === mode);
+    button.disabled = busy;
+  }
+  btnRetry.hidden = !pageState?.failedCount;
+  btnRetry.disabled = busy;
 }
 
-function renderState(state) {
-  if (state) pageState = state;
+function renderState() {
   renderButtons();
+  if (!pageState) return;
 
-  if (pageState.lastError) {
-    setStatus(`出错：${pageState.lastError}`, true);
-  } else if (pageState.active) {
-    const label = pageState.mode === 'bilingual' ? '双语对照，' : '';
-    setStatus(`已翻译（${label}共 ${pageState.translatedCount} 处）`, 'ok');
+  const { active, translating, translatedCount, failedCount, lastError } = pageState;
+  if (translating) {
+    setStatus('正在翻译当前网页…', 'busy');
+  } else if (failedCount && translatedCount) {
+    setStatus(`已翻译 ${translatedCount} 处，${failedCount} 处失败。可重试失败内容。`, 'partial');
+  } else if (failedCount) {
+    setStatus(`翻译失败（${failedCount} 处）：${lastError}`, 'error');
+  } else if (translatedCount) {
+    setStatus(`已翻译 ${translatedCount} 处`, 'ok');
+  } else if (active) {
+    setStatus('未找到可翻译的文本，正在等待网页更新');
+  } else if (chkExcludeSite.checked) {
+    setStatus('此网站已关闭自动翻译，可手动翻译');
   } else {
     setStatus(chkAuto.checked ? '自动翻译已开启 · 快捷键 Alt+T' : '手动模式 · 快捷键 Alt+T');
   }
@@ -71,98 +83,98 @@ async function sendToTab(payload) {
 }
 
 async function init() {
-  const saved = await chrome.storage.local.get({
-    autoTranslate: true,
-    defaultMode: 'replace',
-    skipCode: true,
-  });
+  const [[tab], saved] = await Promise.all([
+    chrome.tabs.query({ active: true, currentWindow: true }),
+    chrome.storage.local.get({ autoTranslate: true, defaultMode: 'replace', skipCode: true }),
+  ]);
   chkAuto.checked = saved.autoTranslate !== false;
   chkSkipCode.checked = saved.skipCode !== false;
+  chkAuto.disabled = false;
+  chkSkipCode.disabled = false;
   defaultMode = saved.defaultMode || 'replace';
   renderButtons();
 
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!tab?.id || !/^https?:\/\//i.test(tab.url || '')) {
-    setBusy(true);
-    setStatus('仅支持普通 http/https 网页', true);
+  if (!tab?.id || (tab.url && !/^https?:\/\//i.test(tab.url))) {
+    setStatus('仅支持普通 http/https 网页', 'error');
     return;
   }
 
   currentTabId = tab.id;
-
-  try {
-    const state = await sendToTab({ type: 'GET_STATE' });
-    renderState(state);
-  } catch (err) {
-    setStatus(err.message, true);
+  const state = await sendToTab({ type: 'GET_STATE' });
+  if (!state?.siteSetting) {
+    currentTabId = null;
+    setStatus('仅支持普通 http/https 网页', 'error');
+    return;
   }
+  pageState = state;
+  siteSetting = state.siteSetting;
+  const siteHost = document.getElementById('site-host');
+  siteHost.textContent = state.hostname;
+  siteHost.title = state.hostname;
+  const excluded = await chrome.storage.local.get({ [siteSetting]: false });
+  chkExcludeSite.checked = excluded[siteSetting];
+  chkExcludeSite.disabled = false;
+  renderState();
 }
 
-chkSkipCode.addEventListener('change', () => {
-  chrome.storage.local.set({ skipCode: chkSkipCode.checked });
-});
-
-chkAuto.addEventListener('change', async () => {
-  const enabled = chkAuto.checked;
-  await chrome.storage.local.set({ autoTranslate: enabled });
-  if (enabled && currentTabId && !pageState.active) {
-    runTranslate(defaultMode);
-  } else {
-    renderState(pageState);
+chrome.runtime.onMessage.addListener((msg, sender) => {
+  if (msg?.type === 'PAGE_STATE' && msg.state.siteSetting && sender.tab?.id === currentTabId) {
+    pageState = msg.state;
+    renderState();
   }
 });
 
-async function runTranslate(mode) {
-  if (!currentTabId) return;
-  defaultMode = mode;
-  setBusy(true);
-  setStatus('正在翻译当前网页…', 'busy');
-  await chrome.storage.local.set({ defaultMode: mode, skipCode: chkSkipCode.checked });
+async function saveOption(checkbox, key, removeWhenUnchecked = false) {
+  checkbox.disabled = true;
+  const checked = checkbox.checked;
   try {
-    const resp = await sendToTab({
-      type: 'TRANSLATE_PAGE',
-      mode,
-      skipCode: chkSkipCode.checked,
-    });
-    if (resp?.ok) {
-      renderState(resp.state);
+    if (removeWhenUnchecked && !checked) {
+      await chrome.storage.local.remove(key);
     } else {
-      setStatus(`出错：${resp?.error || '未知错误'}`, true);
+      await chrome.storage.local.set({ [key]: checked });
     }
+    renderState();
   } catch (err) {
-    setStatus(err.message, true);
+    checkbox.checked = !checked;
+    setStatus(`保存设置失败：${err.message}`, 'error');
   } finally {
-    setBusy(false);
+    checkbox.disabled = false;
   }
 }
 
-async function runRestore() {
-  if (!currentTabId) return;
-  setBusy(true);
+chkSkipCode.addEventListener('change', () => saveOption(chkSkipCode, 'skipCode'));
+chkAuto.addEventListener('change', () => saveOption(chkAuto, 'autoTranslate'));
+chkExcludeSite.addEventListener('change', () => saveOption(chkExcludeSite, siteSetting, true));
+
+async function runAction(type, mode) {
+  actionPending = true;
+  renderButtons();
+  if (type !== 'RESTORE_PAGE') setStatus('正在翻译当前网页…', 'busy');
+  let errorMessage;
   try {
-    const resp = await sendToTab({ type: 'RESTORE_PAGE' });
-    renderState(resp?.state);
+    const skipCode = chkSkipCode.checked;
+    if (type === 'TRANSLATE_PAGE') {
+      defaultMode = mode;
+      await chrome.storage.local.set({ defaultMode, skipCode });
+    }
+    const resp = await sendToTab({ type, mode, skipCode });
+    if (resp?.state) pageState = resp.state;
+    if (!resp?.ok) errorMessage = resp?.error || '未知错误';
   } catch (err) {
-    setStatus(err.message, true);
+    errorMessage = err.message;
   } finally {
-    setBusy(false);
+    actionPending = false;
+    renderState();
   }
+  if (errorMessage) setStatus(`出错：${errorMessage}`, 'error');
 }
 
 btnReplace.addEventListener('click', () => {
-  if (pageState.active && pageState.mode === 'replace') {
-    runRestore();
-  } else {
-    runTranslate('replace');
-  }
+  runAction(canRestore('replace') ? 'RESTORE_PAGE' : 'TRANSLATE_PAGE', 'replace');
 });
-
 btnBilingual.addEventListener('click', () => {
-  if (pageState.active && pageState.mode === 'bilingual') {
-    runRestore();
-  } else {
-    runTranslate('bilingual');
-  }
+  runAction(canRestore('bilingual') ? 'RESTORE_PAGE' : 'TRANSLATE_PAGE', 'bilingual');
 });
+btnRetry.addEventListener('click', () => runAction('RETRY_TRANSLATION'));
 
-init();
+init().catch(err => setStatus(err.message, 'error'));

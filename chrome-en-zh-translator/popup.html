@@ -17,40 +17,48 @@
     </header>
 
     <div class="actions">
-      <button id="btn-replace" class="btn primary">
+      <button id="btn-replace" class="btn primary" disabled>
         <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 5h9M8.5 3v2M6 5c.6 3 2.6 5.6 5.5 7M11 5c-.7 3.4-3 6.4-6.5 8"/>
           <path d="M12.5 21l4-10 4 10M14 17.5h5"/>
         </svg>
         <span class="btn-label">翻译当前网页</span>
       </button>
-      <button id="btn-bilingual" class="btn">
+      <button id="btn-bilingual" class="btn" disabled>
         <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
           <rect x="3" y="4" width="18" height="16" rx="2.5"/>
           <path d="M12 4v16M6.5 9h3M6.5 12.5h3M14.5 9h3M14.5 12.5h3"/>
         </svg>
         <span class="btn-label">双语对照翻译</span>
       </button>
+      <button id="btn-retry" class="btn" hidden disabled>重试失败内容</button>
     </div>
 
     <div class="settings">
       <label class="option">
         <span class="option-text">
           <span class="option-name">自动翻译英文网页</span>
-          <span class="option-desc">打开英文页面时自动翻译</span>
+          <span class="option-desc">待翻译的文本会发送给 Google</span>
         </span>
-        <input type="checkbox" class="switch" id="chk-auto" checked />
+        <input type="checkbox" class="switch" id="chk-auto" checked disabled />
+      </label>
+      <label class="option">
+        <span class="option-text">
+          <span class="option-name">此网站不自动翻译</span>
+          <span class="option-desc" id="site-host"></span>
+        </span>
+        <input type="checkbox" class="switch" id="chk-exclude-site" disabled />
       </label>
       <label class="option">
         <span class="option-text">
           <span class="option-name">跳过代码块</span>
           <span class="option-desc">保留 code / pre 中的原文</span>
         </span>
-        <input type="checkbox" class="switch" id="chk-skip-code" checked />
+        <input type="checkbox" class="switch" id="chk-skip-code" checked disabled />
       </label>
     </div>
 
-    <div class="status-bar">
+    <div class="status-bar" role="status">
       <span class="dot" aria-hidden="true"></span>
       <span id="status" class="status">就绪 · 快捷键 Alt+T 或右键选中文本</span>
     </div>
